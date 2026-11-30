@@ -252,7 +252,7 @@ rm -rf .config
 sed -i 's,CONFIG_WERROR=y,# CONFIG_WERROR is not set,g' target/linux/generic/config-${KERNEL_VERSION}
 
 
-echo "🚀 拉取 luci-app-honk 并预放 x86_64 二进制核心"
+echo "🚀 拉取 luci-app-daeuniverse 并预放 x86_64 二进制核心"
 set -e
 
 # 1. 分段拼接防截断变量（避免浏览器扩展自动改写域名或截断路径）
@@ -261,10 +261,10 @@ DOMAIN="github.com"
 GH_HOST="${PROTO}${DOMAIN}"
 GH_API="${PROTO}api.${DOMAIN}/repos"
 
-LUCI_REPO_URL="${GH_HOST}/QiuSimons/luci-app-honk.git"
+LUCI_REPO_URL="${GH_HOST}/QiuSimons/luci-app-daeuniverse.git"
 CORE_RELEASE_API="${GH_API}/daeuniverse/honk/releases"
 
-HONK_REPO="package/luci-app-honk"
+HONK_REPO="package/luci-app-daeuniverse"
 HONK_DIR="${HONK_REPO}/honk"
 HONK_BIN="${HONK_DIR}/files/honk-core.bin"
 
