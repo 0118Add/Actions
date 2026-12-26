@@ -131,63 +131,63 @@ sed -i 's/procd_set_param stderr 1/procd_set_param stderr 0/g' feeds/packages/ut
 # 默认开启 Irqbalance
 #sed -i "s/enabled '0'/enabled '1'/g" feeds/packages/utils/irqbalance/files/irqbalance.config
 
-echo "🚀 拉取 luci-app-daeuniverse 并预放 x86_64 二进制核心"
-set -e
+#echo "🚀 拉取 luci-app-daeuniverse 并预放 x86_64 二进制核心"
+#set -e
 
 # 1. 分段拼接防截断变量（避免浏览器扩展自动改写域名或截断路径）
-PROTO="https://"
-DOMAIN="github.com"
-GH_HOST="${PROTO}${DOMAIN}"
-GH_API="${PROTO}api.${DOMAIN}/repos"
+#PROTO="https://"
+#DOMAIN="github.com"
+#GH_HOST="${PROTO}${DOMAIN}"
+#GH_API="${PROTO}api.${DOMAIN}/repos"
 
-LUCI_REPO_URL="${GH_HOST}/QiuSimons/luci-app-daeuniverse.git"
-CORE_RELEASE_API="${GH_API}/daeuniverse/honk/releases"
+#LUCI_REPO_URL="${GH_HOST}/QiuSimons/luci-app-daeuniverse.git"
+#CORE_RELEASE_API="${GH_API}/daeuniverse/honk/releases"
 
-HONK_REPO="package/luci-app-daeuniverse"
-HONK_DIR="${HONK_REPO}/honk"
-HONK_BIN="${HONK_DIR}/files/honk-core.bin"
+#HONK_REPO="package/luci-app-daeuniverse"
+#HONK_DIR="${HONK_REPO}/honk"
+#HONK_BIN="${HONK_DIR}/files/honk-core.bin"
 
 # 2. 克隆源码
-echo "🚀 正在克隆: ${LUCI_REPO_URL}"
-rm -rf "$HONK_REPO"
-git clone --depth=1 "$LUCI_REPO_URL" "$HONK_REPO"
+#echo "🚀 正在克隆: ${LUCI_REPO_URL}"
+#rm -rf "$HONK_REPO"
+#git clone --depth=1 "$LUCI_REPO_URL" "$HONK_REPO"
 
 # 3. 获取最新版 x86_64 核心链接（优先 API 动态解析，未命中则通过网页自动抓取最新版本号拼接直链）
-echo "🔍 正在检索最新版 honk-core 下载地址..."
-DOWNLOAD_URL=$(curl -fsSL -H "Accept: application/vnd.github+json" "${CORE_RELEASE_API}?per_page=3" 2>/dev/null | \
-  jq -r '.[].assets[].browser_download_url' 2>/dev/null | \
-  grep -E 'honk-core-.*x86_64-unknown-linux-musl.*(stock-native-api|native-api|full)\.tar\.gz$' | \
-  head -n1 || true)
+#echo "🔍 正在检索最新版 honk-core 下载地址..."
+#DOWNLOAD_URL=$(curl -fsSL -H "Accept: application/vnd.github+json" "${CORE_RELEASE_API}?per_page=3" 2>/dev/null | \
+#  jq -r '.[].assets[].browser_download_url' 2>/dev/null | \
+#  grep -E 'honk-core-.*x86_64-unknown-linux-musl.*(stock-native-api|native-api|full)\.tar\.gz$' | \
+#  head -n1 || true)
 
-if [ -z "$DOWNLOAD_URL" ]; then
-    echo "⚠️ API 动态检索未命中（可能触发限流），正在通过 Releases 网页自动获取最新版本号..."
-    LATEST_TAG=$(curl -fsSL "${GH_HOST}/daeuniverse/honk/releases" | \
-      grep -oE 'tag/v[0-9]+\.[0-9]+\.[0-9]+(-[a-zA-Z0-9.]+)?' | \
-      head -n1 | cut -d'/' -f2)
+#if [ -z "$DOWNLOAD_URL" ]; then
+#    echo "⚠️ API 动态检索未命中（可能触发限流），正在通过 Releases 网页自动获取最新版本号..."
+#    LATEST_TAG=$(curl -fsSL "${GH_HOST}/daeuniverse/honk/releases" | \
+#      grep -oE 'tag/v[0-9]+\.[0-9]+\.[0-9]+(-[a-zA-Z0-9.]+)?' | \
+#      head -n1 | cut -d'/' -f2)
     
-    [ -n "$LATEST_TAG" ] || { echo "❌ 错误：未能自动获取到最新版本号！"; exit 1; }
-    echo "📌 自动获取到最新版本: ${LATEST_TAG}"
-    DOWNLOAD_URL="${GH_HOST}/daeuniverse/honk/releases/download/${LATEST_TAG}/honk-core-${LATEST_TAG}-x86_64-unknown-linux-musl-full.tar.gz"
-fi
-echo "📥 最终下载地址: $DOWNLOAD_URL"
+#    [ -n "$LATEST_TAG" ] || { echo "❌ 错误：未能自动获取到最新版本号！"; exit 1; }
+#    echo "📌 自动获取到最新版本: ${LATEST_TAG}"
+#    DOWNLOAD_URL="${GH_HOST}/daeuniverse/honk/releases/download/${LATEST_TAG}/honk-core-${LATEST_TAG}-x86_64-unknown-linux-musl-full.tar.gz"
+#fi
+#echo "📥 最终下载地址: $DOWNLOAD_URL"
 
 # 4. 下载、解压并预放二进制文件
-curl -fsSL --retry 5 --retry-delay 2 -o /tmp/honk-core.tar.gz "$DOWNLOAD_URL"
-rm -rf /tmp/honkpkg && mkdir -p /tmp/honkpkg
-tar -xzf /tmp/honk-core.tar.gz -C /tmp/honkpkg
+#curl -fsSL --retry 5 --retry-delay 2 -o /tmp/honk-core.tar.gz "$DOWNLOAD_URL"
+#rm -rf /tmp/honkpkg && mkdir -p /tmp/honkpkg
+#tar -xzf /tmp/honk-core.tar.gz -C /tmp/honkpkg
 
-CORE_FILE=$(find /tmp/honkpkg -type f -name "honk-core*" ! -name "*.tar.gz" -print -quit)
-[ -n "$CORE_FILE" ] || { echo "❌ 压缩包内未找到 honk-core 二进制文件！"; exit 1; }
+#CORE_FILE=$(find /tmp/honkpkg -type f -name "honk-core*" ! -name "*.tar.gz" -print -quit)
+#[ -n "$CORE_FILE" ] || { echo "❌ 压缩包内未找到 honk-core 二进制文件！"; exit 1; }
 
-mkdir -p "${HONK_DIR}/files"
-cp -f "$CORE_FILE" "$HONK_BIN"
-chmod +x "$HONK_BIN"
-rm -rf /tmp/honk-core.tar.gz /tmp/honkpkg
+#mkdir -p "${HONK_DIR}/files"
+#cp -f "$CORE_FILE" "$HONK_BIN"
+#chmod +x "$HONK_BIN"
+#rm -rf /tmp/honk-core.tar.gz /tmp/honkpkg
 
-echo "✅ honk-core.bin 预放成功！文件大小: $(du -h "$HONK_BIN" | cut -f1)"
+#echo "✅ honk-core.bin 预放成功！文件大小: $(du -h "$HONK_BIN" | cut -f1)"
 
 # 5. 修正 Makefile 中可能存在的大写 SKIP 占位符
-find "$HONK_REPO" -type f -name "Makefile" -exec sed -i -E 's/^([[:space:]]*PKG_(HASH|MIRROR_HASH)[[:space:]]*:?=[[:space:]]*)SKIP[[:space:]]*$/\1skip/' {} +
+#find "$HONK_REPO" -type f -name "Makefile" -exec sed -i -E 's/^([[:space:]]*PKG_(HASH|MIRROR_HASH)[[:space:]]*:?=[[:space:]]*)SKIP[[:space:]]*$/\1skip/' {} +
 
 ./scripts/feeds update -i
 ./scripts/feeds install -a
