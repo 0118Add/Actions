@@ -5,12 +5,13 @@ on:
 jobs:
   update:
     runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
       - name: Get `Concord` version and time
         run: |
-          API_HOST="https://github.com"
           while true; do
-            latest=$(curl -sSL -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" "https://${API_HOST}/repos/concord-net/concord/releases/latest")
+            latest=$(gh api repos/concord-net/concord/releases/latest 2>/dev/null || true)
             if ! echo "${latest}" | jq -e 'type == "object" and has("tag_name")' >/dev/null 2>&1; then
               echo "未成功获取到 Concord 信息，将在 10 秒后重试..."
               sleep 10
@@ -29,8 +30,7 @@ jobs:
 
       - name: Compare `Concord` versions with current release
         run: |
-          API_HOST="https://github.com"
-          current_body=$(curl -fsSL -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" "https://${API_HOST}/repos/${{ github.repository }}/releases/tags/Concord" | jq -r '.body // ""')
+          current_body=$(gh api "repos/${{ github.repository }}/releases/tags/Concord" 2>/dev/null | jq -r '.body // ""' || true)
           arch="Concord|${concord_version}|${concord_time}"
           IFS="|" read -r name version time <<< "${arch}"
           if echo "${current_body}" | grep -q "${name}.*${version}.*${time}"; then
@@ -46,14 +46,16 @@ jobs:
         if: ${{ env.skip_update != 'true' }}
         run: |
           mkdir -p ./Concord/
-          GH_HOST="github.com"
-          # Linux (直接保存 .tar.gz 压缩包，完整保留主程序与 Tailscale 库)
           old_archs=(aarch64-unknown-linux-musl x86_64-unknown-linux-musl)
           new_archs=(linux-arm64 linux-amd64)
           for i in "${!old_archs[@]}"; do
             old_arch="${old_archs[$i]}"
             new_arch="${new_archs[$i]}"
-            curl -fL "https://${GH_HOST}/concord-net/concord/releases/download/${concord_version//+/%2B}/concord-${concord_version//+/.}-${old_arch}.tar.gz" -o "./Concord/concord-${new_arch}.tar.gz"
+            asset_name="concord-${concord_version//+/.}-${old_arch}.tar.gz"
+            gh release download "${concord_version}" \
+              --repo concord-net/concord \
+              --pattern "${asset_name}" \
+              --output "./Concord/concord-${new_arch}.tar.gz"
           done
 
       - name: Check if `Concord` files exist
