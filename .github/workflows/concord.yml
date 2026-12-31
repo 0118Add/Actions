@@ -2,20 +2,6 @@ name: Update Concord
 on:
   workflow_dispatch:
 
-  push:
-    branches:
-      - main
-    paths-ignore:
-      - "README.md"
-      - ".github/workflows/delete-old-workflows.yml"
-      - ".github/workflows/update-adguardhome.yml"
-      - ".github/workflows/update-dashboard.yml"
-      - ".github/workflows/update-mihomo.yml"
-      - ".github/workflows/update-singbox.yml"
-
-permissions:
-  contents: write
-
 jobs:
   update:
     runs-on: ubuntu-latest
