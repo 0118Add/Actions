@@ -84,9 +84,10 @@ git clone -b dev --depth 1 https://github.com/immortalwrt/homeproxy package/luci
 sed -i "s/ImmortalWrt/OpenWrt/g" package/luci-app-homeproxy/po/zh_Hans/homeproxy.po
 sed -i "s/ImmortalWrt proxy/OpenWrt proxy/g" package/luci-app-homeproxy/htdocs/luci-static/resources/view/homeproxy/{client.js,server.js}
 
-# daed
-#git clone -b kix --depth 1 https://github.com/QiuSimons/luci-app-dae package/dae
-git clone https://github.com/QiuSimons/vmlinux-btf package/vmlinux-btf
+# honk
+git clone https://github.com/kenzok8/openwrt-honk package/openwrt-honk
+git clone https://github.com/kenzok8/vmlinux-btf package/vmlinux-btf
+#git clone https://github.com/QiuSimons/vmlinux-btf package/vmlinux-btf
 
 # nikki momo
 #git clone https://github.com/nikkinikki-org/OpenWrt-nikki  package/OpenWrt-nikki
@@ -199,53 +200,53 @@ sed -i '18d' feeds/luci/collections/luci-nginx/Makefile
 sed -i '17d' feeds/luci/collections/luci/Makefile
 sed -i '16s/ \\$//' feeds/luci/collections/luci/Makefile
 
-echo "🚀 拉取 luci-app-honk 并预放 aarch64 二进制核心"
-set -e
+#echo "🚀 拉取 luci-app-honk 并预放 aarch64 二进制核心"
+#set -e
 
 # 1. 分段拼接防截断变量
-GH_HOST="https://github.com"
-LUCI_REPO_URL="${GH_HOST}/QiuSimons/luci-app-honk.git"
-CORE_RELEASES_URL="${GH_HOST}/daeuniverse/honk/releases"
-TARGET_ARCH="aarch64-unknown-linux-musl"
+#GH_HOST="https://github.com"
+#LUCI_REPO_URL="${GH_HOST}/QiuSimons/luci-app-honk.git"
+#CORE_RELEASES_URL="${GH_HOST}/daeuniverse/honk/releases"
+#TARGET_ARCH="aarch64-unknown-linux-musl"
 
-HONK_REPO="package/luci-app-honk"
-HONK_DIR="${HONK_REPO}/honk"
-HONK_BIN="${HONK_DIR}/files/honk-core.bin"
+#HONK_REPO="package/luci-app-honk"
+#HONK_DIR="${HONK_REPO}/honk"
+#HONK_BIN="${HONK_DIR}/files/honk-core.bin"
 
 # 2. 克隆源码
-echo "🚀 正在克隆: ${LUCI_REPO_URL}"
-rm -rf "$HONK_REPO"
-git clone --depth=1 "$LUCI_REPO_URL" "$HONK_REPO"
+#echo "🚀 正在克隆: ${LUCI_REPO_URL}"
+#rm -rf "$HONK_REPO"
+#git clone --depth=1 "$LUCI_REPO_URL" "$HONK_REPO"
 
 # 3. 直接从 Releases 网页自动获取最新版本号并拼接官方直链（免 API 限流）
-echo "🔍 正在自动获取 honk-core 最新版本号..."
-LATEST_TAG=$(curl -fsSL "$CORE_RELEASES_URL" | \
-    grep -oE '/daeuniverse/honk/releases/tag/v[0-9]+\.[0-9]+\.[0-9]+(-[a-zA-Z0-9.]+)?' | \
-    head -n1 | awk -F'/' '{print $NF}')
+#echo "🔍 正在自动获取 honk-core 最新版本号..."
+#LATEST_TAG=$(curl -fsSL "$CORE_RELEASES_URL" | \
+#    grep -oE '/daeuniverse/honk/releases/tag/v[0-9]+\.[0-9]+\.[0-9]+(-[a-zA-Z0-9.]+)?' | \
+#    head -n1 | awk -F'/' '{print $NF}')
 
-[ -n "$LATEST_TAG" ] || { echo "❌ 错误：未能自动获取到最新版本号！"; exit 1; }
-echo "📌 自动获取到最新版本: ${LATEST_TAG}"
+#[ -n "$LATEST_TAG" ] || { echo "❌ 错误：未能自动获取到最新版本号！"; exit 1; }
+#echo "📌 自动获取到最新版本: ${LATEST_TAG}"
 
-DOWNLOAD_URL="${CORE_RELEASES_URL}/download/${LATEST_TAG}/honk-core-${LATEST_TAG}-${TARGET_ARCH}-full.tar.gz"
-echo "📥 最终下载地址: $DOWNLOAD_URL"
+#DOWNLOAD_URL="${CORE_RELEASES_URL}/download/${LATEST_TAG}/honk-core-${LATEST_TAG}-${TARGET_ARCH}-full.tar.gz"
+#echo "📥 最终下载地址: $DOWNLOAD_URL"
 
 # 5. 下载、解压并预放二进制文件
-curl -fsSL --retry 5 --retry-delay 2 -o /tmp/honk-core.tar.gz "$DOWNLOAD_URL"
-rm -rf /tmp/honkpkg && mkdir -p /tmp/honkpkg
-tar -xzf /tmp/honk-core.tar.gz -C /tmp/honkpkg
+#curl -fsSL --retry 5 --retry-delay 2 -o /tmp/honk-core.tar.gz "$DOWNLOAD_URL"
+#rm -rf /tmp/honkpkg && mkdir -p /tmp/honkpkg
+#tar -xzf /tmp/honk-core.tar.gz -C /tmp/honkpkg
 
-CORE_FILE=$(find /tmp/honkpkg -type f -name "honk-core*" ! -name "*.tar.gz" -print -quit)
-[ -n "$CORE_FILE" ] || { echo "❌ 压缩包内未找到 honk-core 二进制文件！"; exit 1; }
+#CORE_FILE=$(find /tmp/honkpkg -type f -name "honk-core*" ! -name "*.tar.gz" -print -quit)
+#[ -n "$CORE_FILE" ] || { echo "❌ 压缩包内未找到 honk-core 二进制文件！"; exit 1; }
 
-mkdir -p "${HONK_DIR}/files"
-cp -f "$CORE_FILE" "$HONK_BIN"
-chmod +x "$HONK_BIN"
-rm -rf /tmp/honk-core.tar.gz /tmp/honkpkg
+#mkdir -p "${HONK_DIR}/files"
+#cp -f "$CORE_FILE" "$HONK_BIN"
+#chmod +x "$HONK_BIN"
+#rm -rf /tmp/honk-core.tar.gz /tmp/honkpkg
 
-echo "✅ honk-core.bin 预放成功！文件大小: $(du -h "$HONK_BIN" | cut -f1)"
+#echo "✅ honk-core.bin 预放成功！文件大小: $(du -h "$HONK_BIN" | cut -f1)"
 
 # 6. 修正 Makefile 中可能存在的大写 SKIP 占位符
-find "$HONK_REPO" -type f -name "Makefile" -exec sed -i -E 's/^([[:space:]]*PKG_(HASH|MIRROR_HASH)[[:space:]]*:?=[[:space:]]*)SKIP[[:space:]]*$/\1skip/' {} +
+#find "$HONK_REPO" -type f -name "Makefile" -exec sed -i -E 's/^([[:space:]]*PKG_(HASH|MIRROR_HASH)[[:space:]]*:?=[[:space:]]*)SKIP[[:space:]]*$/\1skip/' {} +
 
 ./scripts/feeds update -a
 ./scripts/feeds install -a
